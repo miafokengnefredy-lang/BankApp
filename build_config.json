@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "app_name": "Système Bancaire",
+  "server_exe_name": "BankServer",
+  "client_exe_name": "BankClient",
+  "onefile": true,
+  "console": false,
+  "icon": "icon.ico",
+  "additional_files": [
+    "config.ini",
+    "database/"
+  ],
+  "hidden_imports": [
+    "tkinter",
+    "sqlite3",
+    "cryptography",
+    "json",
+    "socket",
+    "threading",
+    "hashlib",
+    "secrets",
+    "datetime",
+    "uuid",
+    "contextlib",
+    "dataclasses",
+    "typing"
+  ],
+  "excluded_modules": [
+    "pytest",
+    "setuptools",
+    "distutils"
+  ]
+}
