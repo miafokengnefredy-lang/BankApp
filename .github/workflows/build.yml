@@ -1,16 +1,51 @@
 name: Build Windows EXE
-on: push
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
 jobs:
-  build:
+  build-windows:
     runs-on: windows-latest
+    
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - name: 📥 Télécharger le code
+        uses: actions/checkout@v3
+      
+      - name: 🐍 Installer Python
+        uses: actions/setup-python@v4
         with:
           python-version: '3.11'
-      - run: pip install pyinstaller cryptography Pillow
-      - run: pyinstaller --onefile --noconsole --name="BankApp" --add-data="logo.jpg;." --add-data="server;server" --add-data="client;client" --add-data="common;common" --add-data="database;database" --add-data="config.ini;." --collect-all sqlite3 --collect-all cryptography --hidden-import=tkinter.scrolledtext main_app.py
-      - uses: actions/upload-artifact@v3
+          
+      - name: 📦 Installer les dépendances
+        run: |
+          pip install --upgrade pip
+          pip install pyinstaller cryptography Pillow
+          
+      - name: 🔨 Construire BankApp.exe
+        run: |
+          pyinstaller --onefile --noconsole --name="BankApp" `
+            --add-data="server;server" `
+            --add-data="client;client" `
+            --add-data="common;common" `
+            --add-data="database;database" `
+            --add-data="config.ini;." `
+            --add-data="logo.jpg;." `
+            --collect-all sqlite3 `
+            --collect-all cryptography `
+            --hidden-import=tkinter `
+            --hidden-import=tkinter.ttk `
+            --hidden-import=tkinter.scrolledtext `
+            --hidden-import=tkinter.messagebox `
+            --hidden-import=secrets `
+            --hidden-import=PIL `
+            --hidden-import=PIL.Image `
+            --hidden-import=PIL.ImageTk `
+            main_app.py
+            
+      - name: 📤 Upload BankApp.exe
+        uses: actions/upload-artifact@v4
         with:
           name: BankApp-Windows
           path: dist/BankApp.exe
