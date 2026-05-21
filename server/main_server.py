@@ -106,6 +106,9 @@ class BankServer:
                     continue
                 response = self.process_message(message, address, session_token)
                 if response:
+                    # Mettre à jour le session_token après une authentification/inscription réussie
+                    if response.get('success') and response.get('session_token'):
+                        session_token = response.get('session_token')
                     client_socket.send(json.dumps(response).encode())
         except Exception as e:
             print(f"⚠️ Erreur: {e}")
@@ -138,6 +141,21 @@ class BankServer:
                 data.get('username', ''), data.get('password', ''),
                 role, data.get('full_name', ''), data.get('email', ''), creator_id
             )
+            
+            # Si inscription réussie pour un client, auto-authentifier l'utilisateur
+            if success and role == 'client':
+                auth_success, auth_msg, token, auth_role = self.user_manager.authenticate_user(
+                    data.get('username', ''), data.get('password', ''), address[0]
+                )
+                if auth_success:
+                    with self.lock:
+                        self.clients[token] = address
+                    return {
+                        'type': 'register_response', 'success': True, 'message': msg,
+                        'session_token': token, 'role': role,
+                        'auto_login': True
+                    }
+            
             return {'type': 'register_response', 'success': success, 'message': msg}
         
         # --- AUTHENTIFICATION ---

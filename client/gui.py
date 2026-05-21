@@ -736,7 +736,6 @@ class BankClientGUI:
             dialog.geometry("380x350")
             dialog.configure(bg=COLORS['bg_card'])
             dialog.transient(self.root)
-            dialog.grab_set()
             
             tk.Label(dialog, text="Créer un Compte", font=FONTS['subtitle'],
                     fg=COLORS['gold'], bg=COLORS['bg_card']).pack(pady=20)
@@ -770,6 +769,10 @@ class BankClientGUI:
                 }}
                 response = self.client.send_message(msg)
                 if response and response.get('success'):
+                    # Si le serveur retourne un token, l'utiliser pour auto-login
+                    if response.get('session_token'):
+                        self.client.session_token = response.get('session_token')
+                        self.current_role = response.get('role', 'client')
                     messagebox.showinfo("Succès", response.get('message'), parent=dialog)
                     self.username_entry.delete(0, tk.END)
                     self.username_entry.insert(0, entries['reg_user'].get().strip())
@@ -780,8 +783,12 @@ class BankClientGUI:
                     messagebox.showerror("Erreur", response.get('message', 'Échec'), parent=dialog)
             
             self._create_styled_button(dialog, "✅  S'INSCRIRE", do_register).pack(pady=20)
+            
+            # Préparer la fenêtre avant le grab_set()
+            dialog.update_idletasks()
+            dialog.grab_set()
         except Exception as e:
-            print(f"Erreur: {e}")
+            messagebox.showerror("Erreur", f"Problème avec la fenêtre d'inscription:\n{str(e)}")
     
     def show_create_employee(self):
         try:
@@ -790,7 +797,6 @@ class BankClientGUI:
             dialog.geometry("400x400")
             dialog.configure(bg=COLORS['bg_card'])
             dialog.transient(self.root)
-            dialog.grab_set()
             
             tk.Label(dialog, text="Nouvel Employé", font=FONTS['subtitle'],
                     fg=COLORS['gold'], bg=COLORS['bg_card']).pack(pady=20)
@@ -827,8 +833,12 @@ class BankClientGUI:
                     messagebox.showerror("Erreur", response.get('message', 'Échec'), parent=dialog)
             
             self._create_styled_button(dialog, "✅  CRÉER L'EMPLOYÉ", create).pack(pady=20)
+            
+            # Préparer la fenêtre avant le grab_set()
+            dialog.update_idletasks()
+            dialog.grab_set()
         except Exception as e:
-            print(f"Erreur: {e}")
+            messagebox.showerror("Erreur", f"Problème avec la fenêtre de création:\n{str(e)}")
     
     def do_transfer(self):
         msg = {'type': 'transfer', 'data': {
